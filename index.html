@@ -59,6 +59,7 @@ label{display:block;font-weight:700;margin:12px 0 5px}
 .ba img{width:100%;height:34vh;object-fit:contain;border-radius:18px;border:1px solid var(--line);background:repeating-conic-gradient(#e8e2d2 0 25%,#fffdf8 0 50%) 0 0/18px 18px}
 #cv{display:block;max-width:100%;max-height:52vh;margin:auto;touch-action:none;border-radius:14px}
 progress{accent-color:var(--olive)}
+.vibe{background:var(--olive);color:#fff;border-radius:99px;padding:1px 12px;font-size:12px;font-weight:400;margin-inline:6px}
 .score{float:left;background:var(--soft);color:var(--dark);border-radius:99px;padding:0 12px}
 .why{margin:0 4px;width:100%;font-size:13px}.look .row .grow{flex-basis:40%}
 </style>
@@ -85,18 +86,18 @@ document.getElementById('main').textContent='جارٍ التحميل…';
 document.documentElement.lang='ar';document.documentElement.dir='rtl';
 const MAX=100;
 const FABRICS={unknown:'غير معروف',cotton:'قطن',denim:'جينز',leather:'جلد',wool:'صوف',knit:'تريكو',fleece:'فليس',linen:'كتان',synthetic:'بوليستر / صناعي',silk:'حرير / ساتان',velvet:'قطيفة',corduroy:'قطيفة مضلّعة'};
-const CATS={tshirt:'تيشيرت',shirt:'قميص',hoodie:'هودي',pants:'بنطال',jacket:'سترة',shoes:'حذاء',acc:'إكسسوار',perfume:'عطر',sleep:'ملابس نوم'};
-const SUBS={watch:'ساعة',smartwatch:'ساعة ذكية',strap:'سوار ساعة',glasses:'نظارة',ring:'خاتم',bag:'حقيبة',belt:'حزام',hat:'قبعة',other:'أخرى',sneakers:'حذاء رياضي',chelsea:'تشيلسي',formalshoe:'حذاء رسمي',boots:'بوت',sandals:'صندل',blazer:'جاكيت رسمي',casualjacket:'جاكيت كاجوال',coat:'معطف'};
-const SUBS_OF={acc:['watch','smartwatch','strap','glasses','ring','bag','belt','hat','other'],shoes:['sneakers','chelsea','formalshoe','boots','sandals','other'],jacket:['blazer','casualjacket','coat','other']};
+const CATS={tshirt:'تيشيرت',shirt:'قميص',hoodie:'هودي',sweater:'كنزة',pants:'بنطال',jacket:'سترة',shoes:'حذاء',acc:'إكسسوار',perfume:'عطر',sleep:'ملابس نوم'};
+const SUBS={watch:'ساعة',smartwatch:'ساعة ذكية',strap:'سوار ساعة',glasses:'نظارة',ring:'خاتم',bag:'حقيبة',belt:'حزام',hat:'قبعة',other:'أخرى',sneakers:'حذاء رياضي',chelsea:'تشيلسي',formalshoe:'حذاء رسمي',boots:'بوت',cleats:'حذاء كرة قدم',sandals:'صندل',blazer:'جاكيت رسمي',casualjacket:'جاكيت كاجوال',coat:'معطف'};
+const SUBS_OF={acc:['watch','smartwatch','strap','glasses','ring','bag','belt','hat','other'],shoes:['sneakers','cleats','chelsea','formalshoe','boots','sandals','other'],jacket:['blazer','casualjacket','coat','other']};
 const SCENTS={citrus:'حمضي منعش',aquatic:'مائي / مالح',fruity:'فاكهي',floral:'زهري',woody:'خشبي',spicy:'حار / بهاري',sweet:'حلو / فانيلا',musk:'مسكي / عنبري'};
 const STRENGTH={light:'خفيف',medium:'متوسط',strong:'قوي'};
 const suggestSeason=f=>{const c=f.filter(x=>['citrus','aquatic','fruity','floral'].includes(x)).length,w=f.filter(x=>['woody','spicy','sweet','musk'].includes(x)).length;return c>w?'summer':w>c?'winter':'all'};
 const COLORS={black:['أسود','#111111'],white:['أبيض','#fafafa'],gray:['رمادي','#8c8c8c'],beige:['بيج','#d8c5a3'],brown:['بني','#6b4327'],navy:['كحلي','#1c2a4a'],blue:['أزرق','#3b76c4'],green:['أخضر','#3f7d4e'],olive:['زيتي','#6b6b2a'],red:['أحمر','#c0272d'],burgundy:['خمري','#6e1a2e'],pink:['وردي','#e58fb0'],purple:['بنفسجي','#7449a0'],yellow:['أصفر','#e9c62f'],orange:['برتقالي','#e2762a']};
 const SEASONS={all:'كل المواسم',summer:'صيف',mid:'ربيع / خريف',winter:'شتاء'};
 const STYLES={casual:'كاجوال',formal:'رسمي / عمل',sport:'رياضي',evening:'سهرة'};
-const SLOTS={jacket:'سترة',top:'علوي',pants:'بنطال',shoes:'حذاء',acc:'ساعة',strap:'سوار الساعة',glasses:'نظارة',ring:'خاتم',belt:'حزام',bag:'حقيبة',perfume:'عطر'};
-const slotOf=c=>c==='tshirt'||c==='shirt'||c==='hoodie'?'top':c; // sleepwear has no slot, so it is never suggested
-const slotItem=i=>i.cat==='acc'?(['strap','glasses','ring','belt','bag'].includes(i.sub)?i.sub:i.sub==='hat'?'other':'acc'):slotOf(i.cat);
+const SLOTS={jacket:'سترة',top:'علوي',layer:'قميص فوقها',pants:'بنطال',shoes:'حذاء',acc:'ساعة',strap:'سوار الساعة',glasses:'نظارة',ring:'خاتم',belt:'حزام',bag:'حقيبة',perfume:'عطر'};
+const slotOf=c=>c==='tshirt'||c==='shirt'||c==='hoodie'||c==='sweater'?'top':c; // sleepwear has no slot, so it is never suggested
+const slotItem=i=>i.cat==='acc'?(['strap','glasses','ring','belt','bag'].includes(i.sub)?i.sub:['watch','smartwatch'].includes(i.sub)?'acc':'misc'):slotOf(i.cat); // 'misc' (hats, unknown accessories) is never suggested
 const pn=i=>i.cat==='acc'?(i.sub&&i.sub!=='other'&&SUBS[i.sub])||CATS.acc:(['shoes','jacket'].includes(i.cat)&&i.sub!=='other'&&SUBS[i.sub])||CATS[i.cat];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -320,7 +321,7 @@ onmessage=async({data:m})=>{
   postMessage({done:res});
 };`;
 const CHOICES={
-  cat:{'a t-shirt':'tshirt','a button-up dress shirt':'shirt','a hoodie or sweatshirt':'hoodie','trousers, jeans or shorts':'pants','a formal suit jacket or blazer':'jacket:blazer','a casual jacket such as a bomber, denim or windbreaker':'jacket:casualjacket','a long winter coat':'jacket:coat','sneakers or sports shoes':'shoes:sneakers','chelsea boots':'shoes:chelsea','formal leather dress shoes':'shoes:formalshoe','boots':'shoes:boots','sandals or slippers':'shoes:sandals','a wristwatch':'acc:watch','a smartwatch such as an Apple Watch':'acc:smartwatch','a watch strap or band':'acc:strap','sunglasses or eyeglasses':'acc:glasses','a finger ring':'acc:ring','a handbag, backpack or shoulder bag':'acc:bag','a belt':'acc:belt','a cap or hat':'acc:hat','a necklace, bracelet, scarf or other accessory':'acc:other','a perfume bottle':'perfume','pajamas or sleepwear':'sleep'},
+  cat:{'a t-shirt':'tshirt','a button-up dress shirt':'shirt','a hoodie or sweatshirt':'hoodie','a knitted sweater or pullover':'sweater','trousers, jeans or shorts':'pants','a formal suit jacket or blazer':'jacket:blazer','a casual jacket such as a bomber, denim or windbreaker':'jacket:casualjacket','a long winter coat':'jacket:coat','sneakers or sports shoes':'shoes:sneakers','football cleats or studded soccer boots':'shoes:cleats','chelsea boots':'shoes:chelsea','formal leather dress shoes':'shoes:formalshoe','boots':'shoes:boots','sandals or slippers':'shoes:sandals','a wristwatch':'acc:watch','a smartwatch such as an Apple Watch':'acc:smartwatch','a watch strap or band':'acc:strap','sunglasses or eyeglasses':'acc:glasses','a finger ring':'acc:ring','a handbag, backpack or shoulder bag':'acc:bag','a belt':'acc:belt','a cap or hat':'acc:hat','a necklace, bracelet, scarf or other accessory':'acc:other','a perfume bottle':'perfume','pajamas or sleepwear':'sleep'},
   style:{'casual clothing':'casual','formal office clothing':'formal','athletic sportswear':'sport','elegant evening wear':'evening'},
   season:{'light summer clothing':'summer','warm winter clothing':'winter','light layer for spring or autumn':'mid','clothing for any season':'all'}};
 const BRANDS=['Adidas','Nike','Puma','Zara','Gucci','Lacoste','Levis','Reebok','Converse','Vans','Prada','Chanel','Dior','Columbia','Timberland','Champion','Diesel','Mango','Uniqlo','Skechers','Jordan','Fila','Asics','Armani','Versace','Balenciaga','Guess','Defacto','Koton','Waikiki','Rolex','Casio','Seiko','Citizen','Omega','Garmin','Fossil','Tissot','Swatch','Samsung','Apple','Oakley','Burberry','Montblanc','Lattafa','Rasasi','Ajmal','Hermes','Hugo'];
@@ -368,7 +369,7 @@ async function process(orig,useAI,target,quiet){
   const raw=r?.slot==='pants'?'pants':r?.slot==='shoes'?'shoes':r?.slot==='acc'?'acc':target==='jacket'?'jacket':t('cat',.3);
   const[cat,sub]=raw?raw.split(':'):[];
   if(cat)out.cat=cat;if(sub)out.sub=sub;
-  const SUBSTYLE={sneakers:['casual','sport'],chelsea:['casual','formal'],formalshoe:['formal','evening'],blazer:['formal','evening'],casualjacket:['casual'],coat:['casual','formal'],boots:['casual'],sandals:['casual']},SUBSEASON={sandals:'summer',boots:'winter',coat:'winter'};
+  const SUBSTYLE={cleats:['sport'],sneakers:['casual','sport'],chelsea:['casual','formal'],formalshoe:['formal','evening'],blazer:['formal','evening'],casualjacket:['casual'],coat:['casual','formal'],boots:['casual'],sandals:['casual']},SUBSEASON={sandals:'summer',boots:'winter',coat:'winter'};
   if(useAI&&r){out.season=t('season',.45)||'all';if(t('style',.4))out.styles=[t('style',.4)];
     if(SUBSTYLE[sub])out.styles=SUBSTYLE[sub];if(SUBSEASON[sub])out.season=SUBSEASON[sub];
     if(!cat||['acc','perfume','shoes'].includes(cat))try{const txt=await readText(orig),b=brandIn(txt),pf=perfumeIn(txt);if(b)out.brand=b;
@@ -390,7 +391,7 @@ function applyMask({c,x,d},alpha){
 }
 function categoryFor(key,current){
   if(key==='Pants')return'pants';if(key==='Shoes')return'shoes';if(['Hat','Bag','Belt','Scarf','Sunglasses'].includes(key))return'acc';
-  if(key==='Upper-clothes')return['tshirt','shirt','jacket','hoodie'].includes(current)?current:'tshirt';
+  if(key==='Upper-clothes')return['tshirt','shirt','jacket','hoodie','sweater'].includes(current)?current:'tshirt';
   return current; // no dress/skirt category in this app
 }
 const compare=(a,b)=>`<div class="ba"><figure><img src="${esc(a)}" alt="قبل"><figcaption>قبل</figcaption></figure><figure><img src="${esc(b)}" alt="بعد"><figcaption>بعد</figcaption></figure></div>`;
@@ -593,7 +594,7 @@ function pair(a,b){
 function affinity(i,v){
   if(i.vibes?.length)return i.vibes.includes(v)?1:.2;
   const has=s=>i.styles.includes(s),col=(...c)=>c.includes(i.color),fab=(...f)=>f.includes(i.fabric),cat=(...c)=>c.includes(i.cat);
-  const s={oldmoney:.3+(col('beige','navy','white','brown','olive','burgundy')?.35:0)+(cat('shirt')?.15:0)+(fab('linen','wool','knit','cotton','leather')?.15:0)+(has('formal')?.15:0)-(has('sport')?.4:0),
+  const s={oldmoney:.3+(col('beige','navy','white','brown','olive','burgundy')?.35:0)+(cat('shirt','sweater')?.15:0)+(fab('linen','wool','knit','cotton','leather')?.15:0)+(has('formal')?.15:0)-(has('sport')?.4:0),
     casual:.3+(has('casual')?.55:0)+(cat('tshirt','hoodie')?.1:0)+(fab('denim','cotton','fleece')?.1:0),
     smart:.3+(cat('shirt','jacket')?.25:0)+(has('formal')?.25:0)+(has('casual')?.15:0)+(col(...NEUTRAL)?.1:0)-(has('sport')?.3:0),
     street:.3+(cat('tshirt','hoodie','shoes','acc')?.2:0)+(col('black','gray','orange','red')?.2:0)+(fab('denim','synthetic','leather')?.2:0)+(has('casual')?.15:0)-(has('formal')?.3:0),
@@ -619,19 +620,41 @@ const fitsSeason=i=>i.season==='all'||i.season===season;
 const fitsOcc=i=>i.styles.includes(occ);
 function weatherFit(i){
   const w=sky();let s=i.season==='all'||i.season===season?1:i.season==='mid'||season==='mid'?.6:.1;
-  if(w==='hot'){if(['wool','leather','knit','fleece','velvet','corduroy'].includes(i.fabric)||i.season==='winter'||i.cat==='hoodie')s-=.5}
+  if(w==='hot'){if(['wool','leather','knit','fleece','velvet','corduroy'].includes(i.fabric)||i.season==='winter'||i.cat==='hoodie'||i.cat==='sweater')s-=.5}
   else if(w==='cold'&&(i.fabric==='linen'||i.season==='summer'))s-=.5;
   return Math.max(0,s);
 }
 function recent(){const from=day(new Date(Date.now()-7*864e5));return new Set(worn.filter(w=>w.date>=from).flatMap(w=>Object.values(w.pieces)))}
 /* used = item ids already worn lately or shown in a higher-ranked outfit */
+/* ---------- the app recognises each outfit's style by itself ---------- */
+const OLD=['beige','navy','white','brown','olive','burgundy'];
+const VIBE_WHY={oldmoney:'ألوان هادئة وراقية وأقمشة كلاسيكية بدون ألوان صارخة',casual:'قطع مريحة للاستخدام اليومي',smart:'تجمع بين قطع رسمية وقطع كاجوال',street:'قطع شبابية مريحة بألوان داكنة',classic:'قطع أنيقة بألوان محايدة',sporty:'قطع رياضية'};
+function detectStyle(set){
+  const core=set.filter(i=>!['perfume','sleep','acc'].includes(i.cat)),n=core.length||1,lv=mean(core.map(level)),cnt=f=>core.filter(f).length;
+  const old=cnt(i=>OLD.includes(i.color))/n,neut=cnt(i=>NEUTRAL.includes(i.color))/n,loud=cnt(i=>!NEUTRAL.includes(i.color)&&!OLD.includes(i.color));
+  const sport=cnt(i=>i.sub==='cleats'||(i.styles.length===1&&i.styles[0]==='sport'))/n,hood=cnt(i=>i.cat==='hoodie'),snk=cnt(i=>i.sub==='sneakers');
+  const natural=cnt(i=>['wool','knit','linen','cotton','leather'].includes(i.fabric)||['sweater','shirt'].includes(i.cat)||['blazer','chelsea','formalshoe','coat'].includes(i.sub))/n;
+  const formalP=cnt(i=>level(i)>=3),casualP=cnt(i=>level(i)<=2),layer=set.some(i=>i.cat==='sweater'||i.sub==='blazer')&&set.some(i=>i.cat==='shirt');
+  const s={
+    sporty:sport*1.3+(lv<1.8?.1:0),
+    street:.15+hood*.35+(snk?.15:0)+cnt(i=>['black','gray','orange','red'].includes(i.color))/n*.2+(lv<2?.2:0)-(formalP?.35:0)-sport*.2,
+    casual:.3+(lv<=2.3?.35:0)+(formalP===0?.2:0)+(loud<=1?.05:0)-hood*.1,
+    smart:.25+(formalP&&casualP?.5:0)+(lv>=2.2&&lv<=3.2?.15:0)+(cnt(i=>i.cat==='shirt'||i.sub==='blazer')?.1:0)-sport,
+    classic:.2-(set.some(i=>i.cat==='sweater')?.15:0)+(lv>=3?.35:0)+neut*.25+(formalP>=n-1?.2:0)-(loud?.3:0)-sport,
+    oldmoney:.1+old*.4+natural*.3+(set.some(i=>i.cat==='sweater'||i.sub==='coat')?.1:0)+(lv>=2.3&&lv<=3.6?.2:0)+(loud?-.3:.1)+(layer?.1:0)-(hood?.4:0)-sport*1.5-(snk&&!set.some(i=>i.sub==='chelsea')?.1:0)
+  };
+  for(const k in s)s[k]=Math.max(0,s[k]+.2*cnt(i=>i.vibes?.includes(k))/n);
+  const key=Object.keys(s).sort((a,b)=>s[b]-s[a])[0];
+  return{key,scores:s,why:VIBE_WHY[key]};
+}
 function evaluate(set,used){
   const slot=k=>set.find(i=>slotItem(i)===k),t=slot('top'),p=slot('pants'),sh=slot('shoes'),j=slot('jacket');
   const pairs=[[t,p,2],[p,sh,1],[t,sh,.5],[j,t,1],[j,p,.5]].filter(([a,b])=>a&&b);
   const color=pairs.length?pairs.reduce((s,[a,b,w])=>s+(pair(a,b)+2)/5*w,0)/pairs.reduce((s,x)=>s+x[2],0):.5;
   const liked=liking(set),vibes=prefs.styles;
-  const taste=vibes.length?mean(set.filter(i=>i.cat!=='perfume').map(i=>Math.max(...vibes.map(v=>affinity(i,v))))):null;
-  const style=taste===null?liked:taste*.65+liked*.35;
+  const ds=detectStyle(set),cl=v=>Math.min(1,ds.scores[v]);
+  const taste=vibes.length?Math.max(...vibes.map(cl)):cl(ds.key);
+  const style=taste*.65+liked*.35;
   const occasion=mean(set.map(i=>fitsOcc(i)?1:0));
   let wx=mean(set.filter(i=>i.cat!=='perfume').map(weatherFit));if(sky()==='cold'&&!j)wx*=.7;if(sky()==='hot'&&j)wx*=.5;
   const variety=1-set.filter(i=>used.has(i.id)).length/set.length;
@@ -641,7 +664,8 @@ function evaluate(set,used){
 function explain(set,parts){
   const t=set.find(i=>slotItem(i)==='top'),p=set.find(i=>i.cat==='pants'),why=[];
   if(t&&p)why.push(`${COLORS[t.color][0]} مع ${COLORS[p.color][0]}: ${parts.color>=.8?'ألوان متناسقة':parts.color>=.6?'ألوان مقبولة':'تباين لوني قوي'}`);
-  if(prefs.styles.length){const best=prefs.styles.map(v=>[v,mean(set.map(i=>affinity(i,v)))]).sort((a,b)=>b[1]-a[1])[0];why.push(best[1]>=.6?`قريبة من أسلوب ${VIBES[best[0]]}`:'بعيدة قليلاً عن أسلوبك المفضل')}
+  const ds=detectStyle(set);why.push(`الطابع: ${VIBES[ds.key]}، لأنها ${ds.why}`);
+  if(prefs.styles.length)why.push(prefs.styles.includes(ds.key)?'وهو من أساليبك المفضلة':'وهو ليس من أساليبك المفضلة');
   why.push(parts.occasion===1?'كل القطع تناسب المناسبة':'بعض القطع ليست لهذه المناسبة');
   const pf=set.find(i=>i.cat==='perfume');if(pf)why.push(`العطر${pf.brand?' '+pf.brand:''}: ${[...(pf.scent||[]).map(s=>SCENTS[s]),'قوة '+STRENGTH[pf.strength]].join('، ')}`);
   why.push(parts.wx>=.8?`مناسبة لطقس ${WEATHER[sky()]}`:'ملاءمتها للطقس محدودة');
@@ -651,6 +675,35 @@ function explain(set,parts){
 function rng(str){let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);
   return()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
 const idSig=ids=>[...ids].sort().join();
+/* ---------- dress code: hard rules, applied before any scoring ---------- */
+const LV={cleats:0,sandals:1,sneakers:1.5,boots:2,casualjacket:2,chelsea:3,coat:3,blazer:4,formalshoe:4};
+function level(i){
+  const f=i.styles.includes('formal');
+  if(i.cat==='shoes'||i.cat==='jacket')return LV[i.sub]!==undefined?LV[i.sub]:i.cat==='shoes'?(f?3.5:2):2.5;
+  if(i.cat==='hoodie')return 1;
+  if(i.cat==='sweater')return f?3:2.5;
+  if(i.cat==='tshirt')return f?2.5:1.5;
+  if(i.cat==='shirt')return f?3.5:3;
+  if(i.cat==='pants')return i.styles.length===1&&i.styles[0]==='sport'?.5:f?3.5:2;
+  return 2;
+}
+function compat(set,relax){
+  const core=set.filter(i=>['top','pants','shoes','jacket'].includes(slotItem(i))),lv=core.map(level);
+  if(!core.length)return true;
+  const span=Math.max(...lv)-Math.min(...lv),by=k=>core.find(i=>slotItem(i)===k);
+  if(core.some(i=>i.sub==='cleats')&&!(occ==='sport'&&core.every(i=>level(i)<=1.5)))return false; // football boots only for sport, with sportswear
+  if(core.some(i=>i.sub==='sandals')&&sky()==='cold')return false;
+  if(span>(relax?2.5:2))return false;
+  const loud=['top','pants','jacket'].map(by).filter(Boolean);
+  for(let a=0;a<loud.length;a++)for(let b=a+1;b<loud.length;b++)if(pair(loud[a],loud[b])<0)return false; // two loud colours
+  if(relax)return true;
+  const t=by('top'),sh=by('shoes');
+  if(occ==='formal'&&((t&&level(t)<2.5)||(sh&&level(sh)<3)))return false;
+  if(occ==='evening'&&((t&&level(t)<2)||(sh&&level(sh)<2.5)))return false;
+  if(occ==='sport'&&(core.some(i=>level(i)>2)||(sh&&!['sneakers','cleats'].includes(sh.sub))))return false;
+  if(occ==='casual'&&sh&&sh.sub==='formalshoe'&&level(by('pants')||sh)<3)return false;
+  return true;
+}
 function generate(seed){
   learn();
   const rand=rng([day(),occ,season,seed].join()),used=recent(),notes=[],pool={};
@@ -662,29 +715,43 @@ function generate(seed){
     pool[s]=p;
   }
   if(!pool.top.length||!pool.pants.length)return{list:[],notes:[]};
-  const combos=[];
-  for(const t of pool.top)for(const p of pool.pants)for(const sh of pool.shoes.length?pool.shoes:[null]){
-    const set=[t,p,sh].filter(Boolean);combos.push({set,s:evaluate(set,used).total+(seed?rand()*8:rand())});
-  }
+  let combos=[];
+  const build=relax=>{combos=[];for(const t of pool.top)for(const p of pool.pants)for(const sh of pool.shoes.length?pool.shoes:[null]){
+    const set=[t,p,sh].filter(Boolean);if(compat(set,relax))combos.push({set,s:evaluate(set,used).total+(seed?rand()*8:rand())})}};
+  build(false);
+  if(!combos.length){build(true);if(combos.length)notes.push('تنسيق أقل صرامة: لا توجد قطع تطابق المناسبة تماماً')}
   combos.sort((a,b)=>b.s-a.s);
-  const list=[],shown=new Set(used);
+  const list=[],shown=new Set(used),styleCount={};
   while(list.length<3&&combos.length){
     let at=0,m=-1e9;
-    combos.forEach((c,n)=>{const v=c.s-c.set.filter(i=>shown.has(i.id)).length*(10/c.set.length);if(v>m){m=v;at=n}});
+    combos.forEach((c,n)=>{c.st??=detectStyle(c.set).key;const v=c.s-c.set.filter(i=>shown.has(i.id)).length*(10/c.set.length)-(styleCount[c.st]||0)*5;if(v>m){m=v;at=n}});
     let set=combos.splice(at,1)[0].set;
-    for(const s of['jacket','acc','strap','glasses','ring','belt','bag']){
-      if(!pool[s].length||(s==='jacket'&&sky()==='hot')||(s==='glasses'&&!(sky()==='hot'||season==='summer'))||(s==='ring'&&!['formal','evening'].includes(occ)))continue;
-      if(s==='jacket'){const best=pool[s].map(i=>({i,v:evaluate([...set,i],shown).total})).sort((a,b)=>b.v-a.v)[0];
-        if(best&&(best.v>=evaluate(set,shown).total-3||sky()==='cold'))set=[...set,best.i];continue}
-      const core=set.filter(x=>['top','pants','shoes'].includes(slotItem(x)));
-      const best=pool[s].map(i=>({i,v:mean(core.map(x=>pair(i,x)))+(fitsOcc(i)?1:0)-(shown.has(i.id)?2:0)+rand()})).sort((a,b)=>b.v-a.v)[0];
+    const plan=['full','layered','simple'][(list.length+seed)%3]; // complete, layered, or just the basics
+    const order={full:['jacket','acc','glasses','belt','strap','ring','bag'],layered:['layer','jacket','acc','belt'],simple:['acc']}[plan];
+    for(const s of order){
+      if(s==='layer'){
+        const base=set.find(x=>slotItem(x)==='top');
+        if(!base||!['tshirt','sweater'].includes(base.cat)||sky()==='hot')continue;
+        const best=pool.top.filter(i=>i.cat==='shirt'&&i.id!==base.id&&compat([...set,i],false)).map(i=>({i,v:mean(set.filter(x=>['top','pants'].includes(slotItem(x))).map(x=>pair(i,x)))-(shown.has(i.id)?2:0)+rand()})).sort((a,b)=>b.v-a.v)[0];
+        if(best)set=[...set,best.i];continue}
+      if(s==='jacket'){
+        if(sky()==='hot'||(plan==='layered'&&sky()!=='cold'&&set.some(x=>x.cat==='shirt'&&slotItem(x)==='top'&&set.filter(y=>slotItem(y)==='top').length>1)))continue;
+        const best=pool[s].filter(i=>compat([...set,i],false)).map(i=>({i,v:evaluate([...set,i],shown).total})).sort((a,b)=>b.v-a.v)[0];
+        if(best)set=[...set,best.i];continue}
+      if(!pool[s].length||(s==='glasses'&&(sky()==='cold'||occ==='evening'))||(s==='ring'&&!['formal','evening'].includes(occ))||(s==='bag'&&!['formal','evening'].includes(occ)))continue;
+      const core=set.filter(x=>['top','pants','shoes'].includes(slotItem(x))),shoe=set.find(x=>slotItem(x)==='shoes'),pn_=set.find(x=>slotItem(x)==='pants');
+      let cand=pool[s];
+      if(s==='belt')cand=occ==='sport'||(pn_&&level(pn_)<1)?[]:cand.filter(i=>!shoe||i.color===shoe.color);
+      if(!cand.length)continue;
+      const best=cand.map(i=>({i,v:mean(core.map(x=>pair(i,x)))+(fitsOcc(i)?1:0)-(shown.has(i.id)?2:0)+rand()})).sort((a,b)=>b.v-a.v)[0];
       set=[...set,best.i];
     }
-    const per=pool.perfume.map(i=>({i,v:perfumeScore(i)-(shown.has(i.id)?2:0)+rand()*.6})).sort((a,b)=>b.v-a.v)[0];
+    const per=plan==='simple'?null:pool.perfume.map(i=>({i,v:perfumeScore(i)-(shown.has(i.id)?2:0)+rand()*.6})).sort((a,b)=>b.v-a.v)[0];
     if(per)set=[...set,per.i];
     if(disliked.has(idSig(set.map(i=>i.id))))continue;
     set.forEach(i=>shown.add(i.id));
-    list.push(Object.fromEntries(set.map(i=>[slotItem(i),i.id])));
+    const entries={};for(const i of set){let k=slotItem(i);if(k==='top'&&entries.top)k='layer';entries[k]=i.id}
+    list.push(entries);styleCount[detectStyle(set).key]=(styleCount[detectStyle(set).key]||0)+1;
   }
   return{list,notes};
 }
@@ -711,9 +778,9 @@ async function ensureLooks(reroll){
 const byId=id=>items.find(i=>i.id===id);
 const sig=p=>Object.values(p).sort().join();
 function card(pieces,title,actions,swappable){
-  const keys=Object.keys(SLOTS).filter(k=>byId(pieces[k]));
-  let cells=keys.map(k=>{const i=byId(pieces[k]);return`<button class="piece" data-slot="${k}" ${swappable?'':'disabled style="opacity:1"'} aria-label="${swappable?'تبديل ':''}${pn(i)}"><img src="${esc(i.img)}" alt="${CATS[i.cat]}"><b>${pn(i)}${swappable?' ⇄':''}</b></button>`});
-  if(swappable)for(const k in SLOTS)if(!keys.includes(k)&&items.some(i=>slotItem(i)===k))cells.push(`<button class="piece add" data-slot="${k}">+ ${SLOTS[k]}</button>`);
+  const keys=Object.keys(SLOTS).filter(k=>byId(pieces[k])),lab=(k,i)=>k==='layer'?'قميص فوقها':pn(i);
+  let cells=keys.map(k=>{const i=byId(pieces[k]);return`<button class="piece" data-slot="${k}" ${swappable?'':'disabled style="opacity:1"'} aria-label="${swappable?'تبديل ':''}${lab(k,i)}"><img src="${esc(i.img)}" alt="${CATS[i.cat]}"><b>${lab(k,i)}${swappable?' ⇄':''}</b></button>`});
+  if(swappable)for(const k in SLOTS)if(!keys.includes(k)&&(k==='layer'?(()=>{const t=byId(pieces.top);return t&&['tshirt','sweater'].includes(t.cat)&&items.some(i=>i.cat==='shirt'&&i.id!==t.id)})():items.some(i=>slotItem(i)===k)))cells.push(`<button class="piece add" data-slot="${k}">+ ${SLOTS[k]}</button>`);
   if(cells.length%2)cells.push('<span class="piece"></span>');
   return`<article class="look"><header><strong>${title}</strong></header><div class="flat">${cells.join('')}</div><div class="row">${actions}</div></article>`;
 }
@@ -732,11 +799,11 @@ const VIEWS={
     <label>المناسبة</label><div class="chips">${chips(STYLES,occ,'occ')}</div><label>الموسم</label><div class="chips">${chips({summer:'صيف',mid:'ربيع / خريف',winter:'شتاء'},season,'sea')}</div>
     <label>الطقس اليوم</label><div class="chips">${chips(WEATHER,weather,'wx')}</div><label>أسلوبي المفضل</label><div class="chips">${chips(VIBES,prefs.styles,'pref')}</div><h2>إطلالات اليوم</h2>`;
     if(!looks.list.length)return h+emptyAdd('لا توجد إطلالات بعد','أضف على الأقل قطعة علوية (تيشيرت أو قميص) وبنطالاً. ويُفضّل حذاء أيضاً.');
-    if(looks.notes.length)h+=`<p class="mut">لا توجد قطع تطابق المناسبة والموسم تماماً في: ${looks.notes.join('، ')}. استخدمنا الأقرب.</p>`;
+    if(looks.notes.length)h+=`<p class="mut">${looks.notes.map(n=>n.includes(' ')?n:'لا توجد قطع تطابق المناسبة والموسم في: '+n).join('. ')}.</p>`;
     h+=rank(looks.list).map((r,rankNo)=>{const n=looks.list.indexOf(r.p),v=vote(r.p)?.v,x=r.parts,pc=(k,w)=>Math.round(x[k]*w);
       const why=`<p class="why">${explain(r.set,x)}<br><small>ألوان ${pc('color',30)}/30 · أسلوب ${pc('style',25)}/25 · مناسبة ${pc('occasion',20)}/20 · طقس ${pc('wx',15)}/15 · تنوع ${pc('variety',10)}/10</small></p>`;
       const fb=`<button class="grow" data-act="like" aria-pressed="${v===1}">أعجبني</button><button class="grow" data-act="dislike" aria-pressed="${v===-1}">لا يعجبني</button>`;
-      return`<div data-look="${n}">${card(r.p,`<span>إطلالة ${rankNo+1}</span> <span class="score">${Math.round(r.total)}%</span>`,why+fb+acts(r.p),true)}</div>`}).join('');
+      return`<div data-look="${n}">${card(r.p,`<span>إطلالة ${rankNo+1}</span> <span class="vibe">${VIBES[detectStyle(r.set).key]}</span> <span class="score">${Math.round(r.total)}%</span>`,why+fb+acts(r.p),true)}</div>`}).join('');
     return h+'<button data-act="reroll" style="width:100%">اقتراحات أخرى</button>';
   },
   closet(){
@@ -767,9 +834,10 @@ async function render(){
 function swap(n,slot){
   learn();
   const p=looks.list[n],others=Object.entries(p).filter(([k])=>k!==slot).map(([,id])=>byId(id)).filter(Boolean);
-  const list=items.filter(i=>slotItem(i)===slot).sort((a,b)=>evaluate([...others,b],new Set()).total-evaluate([...others,a],new Set()).total);
+  const core4=['top','pants','shoes','jacket','layer'].includes(slot),fit=r=>items.filter(i=>(slot==='layer'?i.cat==='shirt':slotItem(i)===slot)&&(!core4||compat([...others,i],r)));
+  const list=(fit(false).length?fit(false):fit(true)).sort((a,b)=>evaluate([...others,b],new Set()).total-evaluate([...others,a],new Set()).total);
   const optional=slot!=='top'&&slot!=='pants';
-  const d=modal(`<h2 style="margin-top:0">اختر ${SLOTS[slot]}</h2><small>الأنسب أولاً</small><div class="grid">${list.map(tile).join('')}</div>
+  const d=modal(`<h2 style="margin-top:0">اختر ${SLOTS[slot]}</h2><small>تظهر فقط القطع المتناسقة مع باقي الإطلالة، الأنسب أولاً</small>${list.length?`<div class="grid">${list.map(tile).join('')}</div>`:'<p class="mut">لا توجد قطع متناسقة مع هذه الإطلالة.</p>'}
   <div class="row" style="margin-top:12px">${optional&&p[slot]?'<button class="grow" id="none">بدون</button>':''}<button class="grow" id="x">إغلاق</button></div>`);
   d.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.id)p[slot]=b.dataset.id;else if(b.id==='none')delete p[slot];else if(b.id!=='x')return;
